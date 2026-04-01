@@ -1,43 +1,50 @@
 name: Nuxt CI/CD Pipeline
 
-# Kiedy ten skrypt ma się uruchamiać?
 on:
   push:
-    branches: [main, master] # Przy każdym pushu na główną gałąź
+    branches: [ "main", "master" ]
   pull_request:
-    branches: [main, master] # Przy każdym Pull Requeście (żeby sprawdzić kod przed scaleniem)
+    branches: [ "main", "master" ]
 
 jobs:
   ci-pipeline:
-    name: Sprawdzanie i Budowanie
-    runs-on: ubuntu-latest # Uruchamiamy na czystym wirtualnym Linuxie
+    name: Sprawdzanie, Bezpieczeństwo i Budowanie
+    runs-on: ubuntu-latest
 
     steps:
-      # Krok 1: Pobranie Twojego kodu z repozytorium
+      # 1. Pobranie kodu
       - name: 📦 Pobranie repozytorium
         uses: actions/checkout@v4
 
-      # Krok 2: Instalacja menedżera pnpm (zanim zainstalujemy Node'a!)
+      # 2. Instalacja pnpm
       - name: 🛠️ Instalacja pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 10 # Wersja, której używaliśmy wcześniej
+          version: 10
 
-      # Krok 3: Instalacja Node.js (wersja 22, na której naprawiliśmy błędy)
+      # 3. Instalacja Node.js (v22 dla pełnej kompatybilności)
       - name: ⚙️ Instalacja Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm # Przyspiesza instalację w przyszłości
+          cache: 'pnpm'
 
-      # Krok 4: Instalacja paczek
+      # 4. Instalacja zależności (uruchamia też nuxt prepare)
       - name: 📥 Instalacja zależności
         run: pnpm install
 
-      # Krok 5: Uruchomienie ESLinta (jeśli wywali błąd, pipeline zaświeci się na czerwono)
+      # 5. Linter (Styl i błędy składniowe)
       - name: 🧹 Sprawdzanie kodu (ESLint)
         run: pnpm lint
 
-      # Krok 6: Sprawdzenie, czy aplikacja poprawnie się buduje
+      # 6. NOWE: Typecheck (Głęboka analiza logiczna TypeScript)
+      - name: 🔎 Weryfikacja typów (TypeScript)
+        run: npx nuxi typecheck
+
+      # 7. NOWE: Audyt bezpieczeństwa (Sprawdza znane luki w paczkach)
+      - name: 🛡️ Audyt bezpieczeństwa paczek
+        run: pnpm audit --audit-level=high
+
+      # 8. Budowanie (Finalny test przed wdrożeniem)
       - name: 🏗️ Budowanie aplikacji (Nuxt)
         run: pnpm build
