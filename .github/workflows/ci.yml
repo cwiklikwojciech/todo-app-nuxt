@@ -2,10 +2,10 @@ name: Nuxt CI/CD Pipeline
 
 # Kiedy ten skrypt ma się uruchamiać?
 on:
-  push: 
-    branches: [ "main", "master" ] # Przy każdym pushu na główną gałąź
+  push:
+    branches: [main, master] # Przy każdym pushu na główną gałąź
   pull_request:
-    branches: [ "main", "master" ] # Przy każdym Pull Requeście (żeby sprawdzić kod przed scaleniem)
+    branches: [main, master] # Przy każdym Pull Requeście (żeby sprawdzić kod przed scaleniem)
 
 jobs:
   ci-pipeline:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm' # Przyspiesza instalację w przyszłości
+          cache: pnpm # Przyspiesza instalację w przyszłości
 
       # Krok 4: Instalacja paczek
       - name: 📥 Instalacja zależności

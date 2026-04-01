@@ -140,6 +140,7 @@ pluginPromise.configs['flat/recommended'],
   files: [
     'i18n/**/*.json',
     'app/content/*.json',
+    'package.json',
   ],
   rules: {
     'style/max-len': 'off',
