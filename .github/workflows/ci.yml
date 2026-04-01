@@ -1,0 +1,43 @@
+name: Nuxt CI/CD Pipeline
+
+# Kiedy ten skrypt ma się uruchamiać?
+on:
+  push: 
+    branches: [ "main", "master" ] # Przy każdym pushu na główną gałąź
+  pull_request:
+    branches: [ "main", "master" ] # Przy każdym Pull Requeście (żeby sprawdzić kod przed scaleniem)
+
+jobs:
+  ci-pipeline:
+    name: Sprawdzanie i Budowanie
+    runs-on: ubuntu-latest # Uruchamiamy na czystym wirtualnym Linuxie
+
+    steps:
+      # Krok 1: Pobranie Twojego kodu z repozytorium
+      - name: 📦 Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      # Krok 2: Instalacja menedżera pnpm (zanim zainstalujemy Node'a!)
+      - name: 🛠️ Instalacja pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10 # Wersja, której używaliśmy wcześniej
+
+      # Krok 3: Instalacja Node.js (wersja 22, na której naprawiliśmy błędy)
+      - name: ⚙️ Instalacja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm' # Przyspiesza instalację w przyszłości
+
+      # Krok 4: Instalacja paczek
+      - name: 📥 Instalacja zależności
+        run: pnpm install
+
+      # Krok 5: Uruchomienie ESLinta (jeśli wywali błąd, pipeline zaświeci się na czerwono)
+      - name: 🧹 Sprawdzanie kodu (ESLint)
+        run: pnpm lint
+
+      # Krok 6: Sprawdzenie, czy aplikacja poprawnie się buduje
+      - name: 🏗️ Budowanie aplikacji (Nuxt)
+        run: pnpm build
